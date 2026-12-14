@@ -43,7 +43,7 @@ steam_scraper  →  quality_filter  →  v8_engine      →  build_v8
 
 | 脚本 | 作用 | 产出 |
 |---|---|---|
-| `steam_scraper.py` | 抓评论（IUserReviewsService 新接口，HTTP/1.1 + 断点续抓） | `data/<appid>_all.csv`、`data/<appid>_negative.csv`、`<out>.cursor` |
+| `steam_scraper.py` | 抓评论（IUserReviewsService 新接口，HTTP/1.1 + 断点续抓） | `data/<appid>_all.csv`、`data/<appid>_negative.csv`（13 列）、`<out>.cursor` |
 | `quality_filter.py` | 三级质量分类：有效 / 低信息 / 无效 | 作为库被调用，`python quality_filter.py` 可跑自检 |
 | `v8_engine.py` | 预编码：场景命中、维度、情感、强度、置信度 | 内存结构，交给 `build_v8.py` |
 | `build_v8.py` | **最终交付**：九表工作簿 + 8~9 条四段式结论 | `data/三款游戏_评论分析_v8方法.xlsx` |
@@ -110,6 +110,19 @@ foreach ($id in 4115450,2358720,2277560) { python steam_scraper.py --appid $id -
 
 > 已知网络坑：部分代理对 HTTP/2 的 TLS 重协商兼容差。本脚本用 urllib，默认 HTTP/1.1，
 > 并读取 `HTTPS_PROXY` / `--proxy`。若返回非 JSON，先换节点。
+
+### 抓取脚本的四个可靠性设计
+
+| 设计 | 做法 | 解决什么 |
+|---|---|---|
+| **游标翻页** | `filter=2` + 接口返回的 `cursor` 推进 | 只有「按最近更新」能翻到底；`filter=1`（最有用）会提前截断 |
+| **增量落盘** | 每抓一页 `flush()` 后追加写 CSV | 中途断开/关机不丢已抓数据 |
+| **礼貌抓取** | 每页随机 `sleep 0.6~1.4s` | 避免过速被限流（429）或误判为攻击 |
+| **断点续抓** | 游标写 `<out>.cursor`；已抓 `recommendationid` 从 CSV 读回 | 重跑同一 `--out` 自动续抓，不重复入库 |
+
+输出共 **13 个字段**：`recommendationid`、`game_appid`、`language`、`voted_up`、`playtime_min`、
+`playtime_hours`、`timestamp_created`、`date`、`votes_up`、`votes_funny`、`weighted_vote_score`、
+`steam_purchase`、`review`。
 
 ## 清洗规则（`quality_filter.py`）
 
