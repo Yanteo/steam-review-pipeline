@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """
 把抓取的 Steam 评论 CSV 合并、去重、清洗，做描述性统计与高频词，
 输出一份可直接用于「六表法」编码的 Excel 底表。
@@ -211,7 +211,8 @@ def main():
                 if len(w) >= 2 and w not in STOP and not w.isspace() and w != "\r":
                     out.append(w)
             return out
-        return [text[i:i+2] for i in range(len(text)-1) if text[i:i+2].strip()]
+        return [text[i:i+2] for i in range(len(text) - 1)
+                if text[i:i+2].strip() and text[i:i+2] not in STOP]
 
     words_pos, words_neg = Counter(), Counter()
     for r in rows:

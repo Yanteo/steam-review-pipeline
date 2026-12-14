@@ -11,6 +11,7 @@ build/dist/
 build/
 data/*
 !data/.gitkeep
+!data/README.md
 *.csv
 *.xlsx
 *.db

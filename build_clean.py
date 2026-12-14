@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """
 生成「清洗版」三款游戏 Steam 评论数据集：
 - 说明：清洗规则与分级定义
@@ -99,7 +99,8 @@ def tokenize(text):
     if HAS_JIEBA:
         return [w.strip() for w in jieba.cut(text)
                 if len(w.strip()) >= 2 and w.strip() not in STOP and not w.strip().isspace()]
-    return [text[i:i+2] for i in range(len(text)-1)]
+    return [text[i:i+2] for i in range(len(text) - 1)
+                if text[i:i+2].strip() and text[i:i+2] not in STOP]
 
 
 def load_all():

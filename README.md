@@ -52,6 +52,9 @@ steam_scraper  →  quality_filter  →  v8_engine      →  build_v8
 | `analyze_reviews.py` | 单游戏「千条版」数据集（早期脚本，保留兼容） | `data/影之刃零_Steam评论数据集_千条.xlsx` |
 | `v8_config.py` | 场景表 / 符号表 / 维度词表 / 情感词表（**改规则只改这里**） | — |
 | `tools/make_sample_data.py` | 生成同格式样本 CSV，无网络也能跑通全链路 | `data/<appid>_*.csv` |
+| `tools/check_env.py` | 环境自检：Python 版本、依赖、数据目录、CSV 表头 | 控制台报告（退出码 0/1） |
+| `tools/run_all.py` | **一条命令**跑完四个交付文件 | `data/*.xlsx` |
+| `quickstart.bat` | Windows 双击：建 venv → 装依赖 → 自检 → 跑样本 | 同上 |
 | `tests/selftest.py` | 端到端自检（含断点续抓、时区、强度区间、工作簿结构） | 控制台报告 |
 
 ## 安装
@@ -74,6 +77,75 @@ python tools/make_sample_data.py --out-dir data        # 造样本
 python build_v8.py --data-dir data --out data/v8.xlsx  # 出九表工作簿
 python tests/selftest.py                               # 全链路自检
 ```
+
+## 在另一台电脑上复现
+
+### 方式 A：下载即用（不装 git）
+
+1. 仓库页 **Code → Download ZIP**（或 Releases 里的 `v0.1.0`）
+2. 解压到任意目录（路径带中文也没问题）
+3. 双击 **`quickstart.bat`**：自动建 `.venv`、装依赖、环境自检、用样本数据跑完整条链路
+4. 打开 `data\三款游戏_评论分析_v8方法.xlsx`，**用 Excel / WPS 打开一次**让 ⑥⑦ 的公式重算
+
+### 方式 B：git clone
+
+```bash
+git clone https://github.com/Yanteo/steam-review-pipeline.git
+cd steam-review-pipeline
+python -m venv .venv
+.venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+python tools/check_env.py       # 先自检
+python tools/run_all.py --sample
+```
+
+### 换成你已有的真实数据
+
+把 CSV 按 [`data/README.md`](data/README.md) 的命名放进 `data/`（`<appid>_all.csv` / `<appid>_negative.csv`），然后：
+
+```bash
+python tools/check_env.py       # 应逐个显示行数与「表头完整」
+python tools/run_all.py         # 去掉 --sample
+```
+
+`tools/run_all.py` 会依次生成四个交付文件，并在结尾列出每个文件的大小：
+
+```
+build_v8.py        → 三款游戏_评论分析_v8方法.xlsx      主交付：九表 + 结论
+build_clean.py     → 三款游戏_Steam评论数据集_清洗版.xlsx  数据附录
+analyze_multi.py   → 三款游戏_Steam评论数据集.xlsx       描述统计
+analyze_reviews.py → 影之刃零_Steam评论数据集_千条.xlsx   单游戏兼容版
+```
+
+### 目标机器需要什么
+
+| 需要 | 要求 / 说明 |
+|---|---|
+| Python | **≥ 3.10**（安装时勾 `Add python.exe to PATH`） |
+| 依赖 | `openpyxl`（必需）、`jieba`（强烈建议，否则高频词退化成 2-gram，结果不可比） |
+| Excel / WPS | 打开 xlsx 触发公式重算；用纯解析库读永远只有公式字符串 |
+| 网络 | **只有抓数据需要**；`api.steampowered.com` 国内通常要代理，脚本支持 `HTTPS_PROXY` 或 `--proxy` |
+| 磁盘 | 仓库本身 < 1 MB；100 万条评论的 CSV 约 200~300 MB |
+
+### 复现前自查表
+
+- [ ] `python tools/check_env.py` 全部 `[OK]`，没有 `[NG]` 行
+- [ ] `data/` 下三个 `<appid>_all.csv` 都在（或已用 `--sample` 生成）
+- [ ] `python tests/selftest.py` 全部通过
+- [ ] xlsx 用 Excel 打开后，⑥结果表的「共情最深的场景」「负面第一主题」有值（不是 `—` 或 `#VALUE!`）
+- [ ] ⑧结论 C 列的数字与你论文里引用的数字一致
+
+### 常见问题
+
+| 现象 | 原因 | 处理 |
+|---|---|---|
+| `ModuleNotFoundError: openpyxl` | 依赖没装 | `pip install -r requirements.txt` |
+| 高频词表跟论文不一致 | 没装 jieba，退化成了 2-gram | `pip install jieba` 后重跑 |
+| xlsx 打开后 ⑥⑦ 是空的/公式 | openpyxl 不写缓存值 | 用 Excel/WPS 打开一次并保存 |
+| `build_v8` 报"没有读到有效评论" | 文件名不符合 `<appid>_all.csv` | 见 `data/README.md` |
+| 抓取返回 302 / 非 JSON | 出口 IP 被拦或代理不支持 HTTP/2 | 换节点，或 `--proxy http://127.0.0.1:7890` |
+| 控制台中文乱码 | Windows 控制台是 GBK | `chcp 65001` 或改用 Windows Terminal |
+| `pip install` 很慢 | 直连 PyPI 慢 | 加 `-i https://pypi.tuna.tsinghua.edu.cn/simple` |
 
 ## 真实抓取
 

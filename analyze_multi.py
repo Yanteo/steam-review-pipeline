@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """
 把三款游戏的 Steam 评论 CSV 合并、去重、清洗，
 生成一份「三款游戏对比数据集」Excel：说明 / 评论明细 / 分游戏统计 / 高频词对比 / 每款游戏单独统计。
@@ -86,7 +86,8 @@ def tokenize(text):
     if HAS_JIEBA:
         return [w.strip() for w in jieba.cut(text)
                 if len(w.strip()) >= 2 and w.strip() not in STOP and not w.strip().isspace()]
-    return [text[i:i+2] for i in range(len(text)-1)]
+    return [text[i:i+2] for i in range(len(text) - 1)
+                if text[i:i+2].strip() and text[i:i+2] not in STOP]
 
 
 def load_all():
