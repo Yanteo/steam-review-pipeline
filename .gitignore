@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+build/dist/
+
+# 运行产物（不提交）
+build/
+data/*
+!data/.gitkeep
+*.csv
+*.xlsx
+*.db
+*.db-journal
+*.cursor
+*.cursor.tmp
+*.log
+
+# 凭证 / 编辑器 / 系统
+.env
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
