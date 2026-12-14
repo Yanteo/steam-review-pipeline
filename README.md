@@ -1,5 +1,9 @@
 # Steam 评论抓取与空间叙事分析（v8 方法）
 
+[![CI](https://github.com/Yanteo/steam-review-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/Yanteo/steam-review-pipeline/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+
 一套可直接复现的流水线：**抓 Steam 评论 → 三级清洗 → v8 规则预编码 → 生成九表工作簿与分析数据集**。
 
 配套论文方法用「六表/九表」框架（游戏总表 / 场景表 / 符号表 / 评论表 / 编码表 / 结果表），
