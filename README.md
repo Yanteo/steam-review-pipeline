@@ -65,7 +65,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-要求 Python ≥ 3.9（脚本用到 `str.removeprefix`）。
+要求 Python ≥ 3.10（CI 覆盖 3.10 与 3.12；脚本用到的 `str.removeprefix` 需 3.9+）。
 
 ## 快速开始（不需要网络）
 
